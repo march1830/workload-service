@@ -6,9 +6,10 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.slf4j.MDC;
 import org.springframework.jms.annotation.JmsListener;
-import org.springframework.stereotype.Component;
 import org.springframework.messaging.handler.annotation.Headers;
 import org.springframework.messaging.handler.annotation.Payload;
+import org.springframework.stereotype.Component;
+
 import java.util.Map;
 
 @Component
@@ -19,22 +20,14 @@ public class WorkloadJmsListener {
     private final TrainerWorkloadService trainerWorkloadService;
 
     @JmsListener(destination = "workload.topic", containerFactory = "myFactory")
-
     public void receiveWorkload(@Payload TrainerWorkloadRequest request,
                                 @Headers Map<String, Object> headers) {
-
         String transactionId = (String) headers.get("transactionId");
-
         if (transactionId != null) {
             MDC.put("transactionId", transactionId);
         }
 
         log.info("Receive message ActiveMQ for trainer: {}", request.getTrainerUsername());
-
-        // Твой код для теста DLQ
-        // if ("dlq.test".equals(request.getTrainerUsername())) {
-        //     throw new RuntimeException("Test DLQ: test error for dlq_test");
-        // }
 
         try {
             trainerWorkloadService.processWorkload(request);

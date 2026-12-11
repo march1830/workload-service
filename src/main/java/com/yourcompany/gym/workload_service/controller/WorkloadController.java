@@ -25,6 +25,9 @@ public class WorkloadController {
     @GetMapping("/{username}")
     public ResponseEntity<TrainerSummary> getWorkload(@PathVariable String username) {
         TrainerSummary summary = trainerWorkloadService.getTrainerSummary(username);
+        if (summary == null) {
+            return ResponseEntity.notFound().build();
+        }
         return ResponseEntity.ok(summary);
     }
 
